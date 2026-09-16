@@ -1,0 +1,196 @@
+from langgraph.graph import StateGraph, START, END
+from typing import TypedDict, Annotated, List
+from dotenv import load_dotenv
+from langchain_core.messages import BaseMessage, AIMessage
+from langgraph.graph.message import add_messages
+load_dotenv()
+import os
+from langchain_google_genai import ChatGoogleGenerativeAI
+from pathlib import Path
+import json
+import sys
+from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain_ollama import ChatOllama
+from langchain.agents import create_agent
+import asyncio
+from langchain_core.messages import HumanMessage
+from pydantic import BaseModel, Field
+from langchain.agents.structured_output import ToolStrategy
+import operator
+from openai import OpenAI
+from langchain_openai import ChatOpenAI
+import datetime
+import html
+import re
+
+
+
+os.environ['LANGCHAIN_PROJECT'] = "newsletter-automation"
+
+# STATE & OUTPUT-FORMATTING ----------------------------------------------------------------------
+class appState(TypedDict):
+    messages: Annotated[list[BaseMessage], add_messages]
+    video_transcripts: Annotated[list[str], operator.add]
+    video_id: Annotated[list[str], operator.add]
+    video_url: list[str]
+    video_title: list[str]
+    thumbnail: list[str]
+    post_url: list[str]
+    fin_content: str
+
+# class video_id(TypedDict):
+#     video_id: Annotated[list[str], "The video id of the mentioned video."]
+
+class transcript_url(BaseModel):
+    script: str = Field(description="The full description of the video.")
+class video_id(BaseModel):
+    video_id: list[str] = Field(description="The video id of the mentioned video.")
+    url: list[str] = Field(description="The direct url to the video.")
+    title: list[str] = Field(description="The title of the video.")
+
+
+# MCP SERVER ---------------------------------------------------------------------------------------
+
+client = MultiServerMCPClient(
+    {
+        "youtube": {
+                    "command": "npx.cmd" if sys.platform == "win32" else "npx",
+                    "args": ["-y", "zubeid-youtube-mcp-server"],
+                    "transport": "stdio",
+                    "env": {
+                        **os.environ,
+                        "YOUTUBE_API_KEY": os.getenv("YOUTUBE_API_KEY", ""),
+                    },
+                },
+    }
+)
+
+
+# Get current date and time
+current_time = datetime.datetime.now()
+formatted_time = current_time.strftime("%Y-%m-%d %H:%M:%S")
+print(formatted_time)
+
+#  MODELS---------------------------------------------------------------------------------------
+
+model = ChatOllama(model="qwen2.5:3b", temperature=0)
+
+
+#  NODES----------------------------------------------------------------------------------------
+async def ScraperNode(state: appState):
+    messages = state['messages']
+    all_mcp_tools = await client.get_tools()
+    # print("Loaded tools:", [tool.name for tool in tools])
+    allowed_tool_names = {'videos_getVideo'}
+    filtered_tools = [t for t in all_mcp_tools if t.name in allowed_tool_names]
+    # print("Loaded tools:", [tool.name for tool in filtered_tools])
+    tool_map = {tool.name: tool for tool in all_mcp_tools}
+    channel_tool = tool_map["channels_listVideos"]
+    # print("result: ", result)
+    result = await channel_tool.ainvoke({"channelId":'UCLKPca3kwwd-B59HNr-_lvA', "maxResults":15})
+
+
+    # Your raw tool response
+
+    # 1. Parse the nested JSON string from the 'text' key
+    video_items = json.loads(result[0]["text"])
+
+    # 2. Extract into a dictionary keyed by video_id
+    extracted_videos_dict = {
+        item["id"]["videoId"]: {
+            "title": html.unescape(item["snippet"].get("title", "")),
+            "exact_url": f"https://www.youtube.com/watch?v={item['id']['videoId']}",
+            "published_at": item["snippet"].get("publishedAt"),
+            "thumbnail": item["snippet"]["thumbnails"].get("high").get("url", "")
+        }
+        for item in video_items
+        if "videoId" in item.get("id", {})
+    }
+    print(extracted_videos_dict)
+    # from itertools import islice
+    # sub_dict = dict(islice(extracted_videos_dict.items(), 2))
+    # print(sub_dict)
+    
+
+#     runagent = create_agent(model=model, tools=all_mcp_tools, response_format=ToolStrategy(video_id),
+#                             system_prompt= "You are a helpful assistant. Use the tools to fetch the video id, exact url and title of the said videos. Respond in a structured format.")
+    # runagent = create_deep_agent(model="ollama:qwen2.5:3b", response_format=video_id, system_prompt=f"You are a helpful assistant. From the provided dictionary extract the video id, exact url and title of the said videos according to their publish date. Use of any tool is not required. Respond in a structured format. \ndict: {extracted_videos_dict}")
+    
+    # response = await runagent.ainvoke({
+    #     "messages": [{"role":'user', "content":messages[-1].content}]
+    # })
+    # print(response["todos"])
+
+    # extractor needed for smaller llms that can't give structured output with so much memory
+    extractor = model.with_structured_output(video_id)
+    structured_id = await extractor.ainvoke(
+        f"Provided here is a dictionary containing video_id as key and a dictionary as its value which in itself contains its url, title and its publish-time. For each video_id, first look at the published_at value and compare it with the current time. Pick and extract all video_ids, url, thumbnail and title from this dictionary whose difference between publish-time and current time is less than 24 hours.  \ncurrent time: {formatted_time}. \n\n\nvideos'_information: {extracted_videos_dict}"
+)
+    video_ids = structured_id.video_id
+#     # video_url = structured_id.url
+#     # print(video_ids, video_url)
+    print(structured_id)
+
+
+
+########   videos_getVideo call response
+    tool_map = {tool.name: tool for tool in all_mcp_tools}
+    channel_tool = tool_map["videos_getVideo"]
+    # print("result: ", result)
+    
+    # runagent = create_agent(model=model, tools=filtered_tools, response_format=ToolStrategy(transcript_url),
+    #                         system_prompt= "You are a helpful assistant. Using the available tools and using the provided video id, fetch the full description. Respond in a structured format.")
+    # runagent = create_deep_agent(model="ollama:qwen2.5:3b", tools=all_mcp_tools, response_format=transcript_url, system_prompt="You are a helpful assistant. Using the available tools and using the provided video id, fetch the full description. Respond in a structured format.")
+    all_transcripts = []
+    for vid in video_ids:
+        transcript_response = await channel_tool.ainvoke({"videoId":vid})
+        # transcript_response = await runagent.ainvoke({
+        #     "messages": [{"role":'user', "content": f"fetch the description of the video using the tool provided and video_id as parameter. Fetch the description and summarise the details, into simpler and easy to understand words without missing important points, into a short paragraph.\n parts: 'snippet' from video_id: {vid}"}]
+        # })
+        # 1. Parse JSON
+        video_data = json.loads(transcript_response[0]["text"])
+        full_description = video_data.get("snippet", {}).get("description", "")
+
+        # 2. Trim everything starting from "Speaker info:", "Timestamps:", etc.
+        cleaned_description = re.split(r"\n\s*(?:Speaker info:|Timestamps:)", full_description, flags=re.IGNORECASE)[0].strip()
+        # print(cleaned_description)
+
+        extractor = model.with_structured_output(transcript_url)
+        structured_result = await extractor.ainvoke(
+                f"Provided here is the description of a video. Summarise this description first into an easily understandable and short paragraph which can be used as the content in a newsletter. Then extract the description in the structured format schema provided. \n\n\ndescription: {cleaned_description}"
+        )
+        all_transcripts.append(structured_result)
+        print(f"THis is the video id: {vid}\n")
+
+    print("description_responses:\n", all_transcripts)
+    return {
+        'video_transcripts': [t.script if hasattr(t, 'script') else t['script'] for t in all_transcripts], 
+            'video_url': structured_id.url, 'video_title': structured_id.title, 'video_title': structured_id.thumbnail}
+    # return
+
+
+
+
+#  GRAPH BUILDING ----------------------------------------------------------------------------------
+graph = StateGraph(appState)
+graph.add_node('ScraperNode', ScraperNode)
+# graph.add_edge(START, 'ScraperNode')
+graph.add_edge(START, 'ProductHunt')
+graph.add_edge('ScraperNode', END)
+agent = graph.compile()
+
+
+
+# GRAPH EXECUTION -----------------------------------------------------------------------------------
+
+# if __name__ == "__main__":
+async def main():
+    # user_input = input("Enter ur question: ").strip()
+    # user_input = "find all the videos published on 20th august 2026 from the channel having channel id: UCLKPca3kwwd-B59HNr-_lvA"
+    user_input = "find all the videos published on yesterday august 2026."
+    if user_input:
+        await agent.ainvoke({'messages': [HumanMessage(content=user_input)]})
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
