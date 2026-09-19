@@ -22,6 +22,8 @@ from langchain_openai import ChatOpenAI
 import datetime
 import html
 import re
+from deepagents import create_deep_agent
+from deepagents.backends.filesystem import FilesystemBackend
 
 
 
@@ -74,6 +76,22 @@ print(formatted_time)
 #  MODELS---------------------------------------------------------------------------------------
 
 model = ChatOllama(model="qwen2.5:3b", temperature=0)
+model2 = ChatOpenAI(
+    model="openrouter/free",
+    # model="nvidia/nemotron-3.5-lightning:free",
+    openai_api_key=os.environ.get("OPENROUTER_API_KEY"),
+    openai_api_base="https://openrouter.ai/api/v1",
+    temperature=0,
+    model_kwargs={
+        'parallel_tool_calls': False,
+    },
+    extra_body={
+    "models": [
+        "openai/gpt-oss-20b:free",
+        # "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    ]
+}
+)
 
 
 #  NODES----------------------------------------------------------------------------------------
@@ -167,6 +185,41 @@ async def ScraperNode(state: appState):
         'video_transcripts': [t.script if hasattr(t, 'script') else t['script'] for t in all_transcripts], 
             'video_url': structured_id.url, 'video_title': structured_id.title, 'video_title': structured_id.thumbnail}
     # return
+
+
+
+
+# NODE-2  -------------------------------------------------------------------------------------------
+
+async def DesignNode(state: appState):
+    messages = state['messages']
+    # title = state["video_title"]
+    title = state.get("video_title", [])
+    # transcripts = state["video_transcripts"]
+    transcripts = state.get("video_transcripts", [])
+    # url = state["video_url"]
+    url = state.get("video_url", [])
+    thumbnail = state.get("thumbnail", [])
+    
+        # 3. Use directly with LangGraph ReAct Agent
+    # model = ChatOllama(model="qwen2.5:3b", temperature=0)
+    # runagent = create_agent(model, response_format= transcript_url(),
+    #                         system_prompt= "Using the video ids fetch the transcript of the video. Also fetch the direct link to the video.")
+    root_dir = "./"
+    backend = FilesystemBackend(root_dir=root_dir)
+    runagent = create_deep_agent(model=model2,
+                                 backend=backend,
+                                 skills=[str(Path(root_dir)/"skills")],
+                                 system_prompt="Use the newsletter-design skill from the skills directory to format this content. The newsletter-design skill's markdown file is available at `skills/newsletter-design`.  Keep the top 3 stories out of the mix as the main content part and the rest under `Quick Hits` header."
+                                 )
+    
+#         # 4. Invoke the agent
+    response = await runagent.ainvoke({
+        "messages": [{"role": "user", "content": f"From the provided title and description, design an ai newsletter. \n\ntitle: {title}, \n\ndescription: {transcripts}, \n\nurl: {url}., \n\nthumbnail: {thumbnail}"}]
+    })
+    
+    print(response["messages"][-1].content)
+    # return {'video_id': [response["messages"][-1].content]}
 
 
 
