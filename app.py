@@ -225,11 +225,15 @@ async def DesignNode(state: appState):
 
 
 #  GRAPH BUILDING ----------------------------------------------------------------------------------
+# GRAPH BUILDING ----------------------------------------------------------------------------------
 graph = StateGraph(appState)
 graph.add_node('ScraperNode', ScraperNode)
+graph.add_node('DesignNode', DesignNode)
 # graph.add_edge(START, 'ScraperNode')
-graph.add_edge(START, 'ProductHunt')
-graph.add_edge('ScraperNode', END)
+# graph.add_edge(START, 'DesignNode')
+# graph.add_edge('ScraperNode', 'DesignNode')
+# graph.add_edge('ScraperNode', END)
+graph.add_edge('DesignNode', END)
 agent = graph.compile()
 
 
