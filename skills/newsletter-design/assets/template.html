@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{NEWSLETTER_NAME}} — {{ISSUE_TITLE}}</title>
+<style>
+  /* Progressive enhancement only — every rule below is also inlined where it matters */
+  body { margin:0; padding:0; background-color:#F5F6FA; }
+  a { color:#255bee; }
+  @media only screen and (max-width:640px) {
+    .col-600 { width:100% !important; }
+    .px-content { padding-left:16px !important; padding-right:16px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#F5F6FA;">
+ 
+<!-- OUTER WRAPPER -->
+<table role="none" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#F5F6FA" style="background-color:#F5F6FA;">
+<tr><td align="center" valign="top" style="padding:16px 8px;">
+ 
+  <!-- CONTENT COLUMN -->
+  <table role="none" class="col-600" width="640" border="0" cellspacing="0" cellpadding="0" style="width:640px;max-width:640px;">
+ 
+    <!-- MASTHEAD -->
+    <tr><td bgcolor="#000000" style="background-color:#000000;border-radius:10px 10px 0 0;padding:14px 20px;">
+      <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
+        <td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFFFFF;font-size:16px;font-weight:700;">{{NEWSLETTER_NAME}}</td>
+        <td align="right" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#AAAAAA;font-size:12px;">{{ISSUE_DATE}}</td>
+      </tr></table>
+    </td></tr>
+ 
+    <!-- WHITE CARD START -->
+    <tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;">
+      <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0">
+ 
+        <!-- GREETING -->
+        <tr><td class="px-content" style="padding:20px 20px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#000000;">
+          <b>Good morning, and welcome to our new readers community.</b> {{TEASER_SENTENCE_1}}
+        </td></tr>
+        <tr><td class="px-content" style="padding:4px 20px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#000000;">
+          {{TEASER_SENTENCE_2}}
+        </td></tr>
+ 
+        <!-- TODAY'S RUNDOWN LIST -->
+        <tr><td class="px-content" style="padding:0 20px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;color:#000000;">
+          <b>In today's {{TOPIC}} rundown:</b>
+        </td></tr>
+        <tr><td class="px-content" style="padding:0 20px 20px;">
+          <ul style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#000000;margin:8px 0 0 20px;padding:0;">
+            <li>{{HEADLINE_1}}</li>
+            <li>{{HEADLINE_2}}</li>
+            <li>{{HEADLINE_3}}</li>
+            <li>{{HEADLINE_4}}</li>
+          </ul>
+        </td></tr>
+ 
+      </table>
+    </td></tr>
+ 
+    <!-- SECTION DIVIDER: LATEST DEVELOPMENTS -->
+    <tr><td bgcolor="#000000" style="background-color:#000000;padding:10px 20px;">
+      <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
+        <td align="center" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;">LATEST DEVELOPMENTS</td>
+      </tr></table>
+    </td></tr>
+ 
+    <!-- ============================= -->
+    <!-- REUSABLE: ORGANIC STORY BLOCK  -->
+    <!-- duplicate this <tr> for each story, replace {{...}} tokens -->
+    <!-- ============================= -->
+    <tr><td style="padding:14px 8px;">
+      <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
+        <tr><td style="padding:14px 18px 0;font-family:'Courier New',Consolas,monospace;font-size:11px;letter-spacing:1px;color:#666666;text-transform:uppercase;">{{STORY_EYEBROW}}</td></tr>
+        <tr><td style="padding:2px 18px 10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;color:#000000;">
+          {{STORY_EMOJI}} <a href="{{STORY_URL}}" style="color:#000000;text-decoration:underline;text-decoration-color:#255bee;">{{STORY_HEADLINE}}</a>
+        </td></tr>
+        <!-- optional image; delete this <tr> if no image supplied -->
+        <tr><td style="padding:0 18px 6px;">
+          <img src="{{STORY_IMAGE_URL}}" alt="{{STORY_HEADLINE}}" width="100%" style="display:block;width:100%;max-width:100%;border-radius:4px;">
+          <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-style:italic;color:#666666;padding-top:4px;">Image source: {{STORY_IMAGE_SOURCE}}</div>
+        </td></tr>
+        <tr><td style="padding:8px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#000000;">
+          <b>The Rundown:</b> {{STORY_RUNDOWN_TEXT}}
+        </td></tr>
+        <tr><td style="padding:8px 18px 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;color:#000000;"><b>The details:</b></td></tr>
+        <tr><td style="padding:2px 18px 10px;">
+          <ul style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#000000;margin:6px 0 0 20px;padding:0;">
+            <li>{{DETAIL_1}}</li>
+            <li>{{DETAIL_2}}</li>
+            <li>{{DETAIL_3}}</li>
+            <li>{{DETAIL_4}}</li>
+          </ul>
+        </td></tr>
+        <tr><td style="padding:0 18px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#000000;">
+          <b>Why it matters:</b> {{STORY_WHY_IT_MATTERS}}
+        </td></tr>
+      </table>
+    </td></tr>
+    <!-- END ORGANIC STORY BLOCK -->
+ 
+    <!-- ============================= -->
+    <!-- REUSABLE: SPONSORED BLOCK      -->
+    <!-- ============================= -->
+    <tr><td style="padding:14px 8px;">
+      <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
+        <tr><td style="padding:14px 18px 0;font-family:'Courier New',Consolas,monospace;font-size:11px;letter-spacing:1px;color:#666666;text-transform:uppercase;">TOGETHER WITH {{SPONSOR_NAME}}</td></tr>
+        <tr><td style="padding:2px 18px 10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;color:#000000;">
+          {{SPONSOR_EMOJI}} <a href="{{SPONSOR_URL}}" style="color:#000000;text-decoration:underline;text-decoration-color:#255bee;">{{SPONSOR_HEADLINE}}</a>
+        </td></tr>
+        <tr><td style="padding:8px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#000000;">
+          <b>The Rundown:</b> {{SPONSOR_BODY_TEXT}}
+        </td></tr>
+        <tr><td style="padding:8px 18px 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;color:#000000;"><b>{{SPONSOR_BENEFIT_LEADIN}}</b></td></tr>
+        <tr><td style="padding:2px 18px 10px;">
+          <ul style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#000000;margin:6px 0 0 20px;padding:0;">
+            <li>{{SPONSOR_BENEFIT_1}}</li>
+            <li>{{SPONSOR_BENEFIT_2}}</li>
+            <li>{{SPONSOR_BENEFIT_3}}</li>
+          </ul>
+        </td></tr>
+        <tr><td style="padding:0 18px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;color:#000000;">
+          <a href="{{SPONSOR_URL}}" style="color:#255bee;font-weight:700;">{{SPONSOR_CTA_TEXT}}</a>.
+        </td></tr>
+      </table>
+    </td></tr>
+    <!-- END SPONSORED BLOCK -->
+ 
+    <!-- SECTION DIVIDER: QUICK HITS -->
+    <tr><td bgcolor="#000000" style="background-color:#000000;padding:10px 20px;">
+      <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
+        <td align="center" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;">QUICK HITS</td>
+      </tr></table>
+    </td></tr>
+ 
+    <!-- REUSABLE: COMMUNITY / READER SPOTLIGHT (delete if no reader story supplied) -->
+    <tr><td style="padding:14px 8px;">
+      <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
+        <tr><td style="padding:14px 18px 0;font-family:'Courier New',Consolas,monospace;font-size:11px;letter-spacing:1px;color:#666666;text-transform:uppercase;">Community Spotlight</td></tr>
+        <tr><td style="padding:6px 18px 10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#000000;">▸ {{SPOTLIGHT_TITLE}}</td></tr>
+        <tr><td style="padding:0 18px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#000000;">
+          {{SPOTLIGHT_BODY_PARAGRAPHS}}
+        </td></tr>
+      </table>
+    </td></tr>
+ 
+    <!-- REUSABLE: TRENDING TOOLS + EVERYTHING-ELSE LIST BLOCK -->
+    <tr><td style="padding:14px 8px;">
+      <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
+        <tr><td style="padding:14px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#000000;">🛠️ Trending AI Tools</td></tr>
+        <tr><td style="padding:0 18px 14px;">
+          <ul style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#000000;margin:6px 0 0 20px;padding:0;">
+            <li>{{TOOL_1_EMOJI}} <a href="{{TOOL_1_URL}}" style="color:#255bee;">{{TOOL_1_NAME}}</a> - {{TOOL_1_DESC}}</li>
+            <li>{{TOOL_2_EMOJI}} <a href="{{TOOL_2_URL}}" style="color:#255bee;">{{TOOL_2_NAME}}</a> - {{TOOL_2_DESC}}</li>
+            <li>{{TOOL_3_EMOJI}} <a href="{{TOOL_3_URL}}" style="color:#255bee;">{{TOOL_3_NAME}}</a> - {{TOOL_3_DESC}}</li>
+          </ul>
+        </td></tr>
+        <tr><td align="right" style="padding:0 18px 14px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;font-style:italic;color:#666666;">*Sponsored Listing</td></tr>
+      </table>
+    </td></tr>
+ 
+    <tr><td style="padding:0 8px 14px;">
+      <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
+        <tr><td style="padding:14px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#000000;">📰 Everything else in AI today</td></tr>
+        <!-- REUSABLE one-liner row: duplicate for each wire item -->
+        <tr><td style="padding:2px 18px 6px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#000000;">
+          <b>{{ONELINER_ORG}}</b> <a href="{{ONELINER_URL}}" style="color:#255bee;">{{ONELINER_VERB}}</a> {{ONELINER_REST}}
+        </td></tr>
+        <!-- END one-liner row -->
+        <tr><td style="padding:8px 18px 14px;"></td></tr>
+      </table>
+    </td></tr>
+ 
+    <!-- REUSABLE: HIGHLIGHTS / QUICK LINKS -->
+    <tr><td style="padding:0 8px 14px;">
+      <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
+        <tr><td style="padding:14px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#000000;">🎓 Highlights: News, Guides &amp; Events</td></tr>
+        <tr><td style="padding:0 18px 14px;">
+          <ul style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#000000;margin:6px 0 0 20px;padding:0;">
+            <li>{{LINK_1_LABEL}}: <a href="{{LINK_1_URL}}" style="color:#255bee;">{{LINK_1_TEXT}}</a></li>
+            <li>{{LINK_2_LABEL}}: <a href="{{LINK_2_URL}}" style="color:#255bee;">{{LINK_2_TEXT}}</a></li>
+            <li>{{LINK_3_LABEL}}: <a href="{{LINK_3_URL}}" style="color:#255bee;">{{LINK_3_TEXT}}</a></li>
+          </ul>
+        </td></tr>
+      </table>
+    </td></tr>
+ 
+    <!-- FOOTER -->
+    <tr><td bgcolor="#222222" style="background-color:#222222;border-radius:0 0 10px 10px;padding:20px;">
+      <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr><td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;color:#FFFFFF;padding-bottom:8px;">See you soon,</td></tr>
+        <tr><td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-style:italic;color:#CCCCCC;padding-bottom:14px;">{{TEAM_BYLINE}} — the human behind {{NEWSLETTER_NAME}}</td></tr>
+        <tr><td align="center" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;color:#999999;">© {{YEAR}} {{NEWSLETTER_NAME}} · <a href="{{UNSUBSCRIBE_URL}}" style="color:#999999;text-decoration:underline;">Unsubscribe</a></td></tr>
+      </table>
+    </td></tr>
+ 
+  </table>
+  <!-- END CONTENT COLUMN -->
+ 
+</td></tr>
+</table>
+<!-- END OUTER WRAPPER -->
+ 
+</body>
+</html>
+ 
