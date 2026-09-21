@@ -224,6 +224,79 @@ async def DesignNode(state: appState):
 
 
 
+
+
+# NODE-4 -------------------------------------------------------------------------------------------
+async def SendNode(state: appState):
+    messages = state['messages']
+    all_mcp_tools = await client.get_tools()    
+    allowed_tool_names = {'create_draft', 'send_message'}
+    filtered_tools = [t for t in all_mcp_tools if t.name in allowed_tool_names]
+    # print(all_mcp_tools)
+    # print("Loaded tools:", [tool.name for tool in all_mcp_tools])
+    tools_by_name = {t.name: t for t in all_mcp_tools}
+    # print(create_campaign_tool.name)
+    # from langchain_core.tools import StructuredTool
+    #  ``````````````````````````````````````````````````````````````````
+    def sanitize_tool(tool):
+        orig_coroutine = tool.coroutine
+
+        async def wrapped_coroutine(**kwargs):
+            # Remove all arguments that are None / null
+            cleaned_kwargs = {k: v for k, v in kwargs.items() if v is not None}
+            return await orig_coroutine(**cleaned_kwargs)
+
+        tool.coroutine = wrapped_coroutine
+        return tool
+    # # Apply to all MCP tools before passing to create_deep_agent
+    cleaned_tools = [sanitize_tool(t) for t in filtered_tools]
+    #   ``````````````````````````````````````````````````````````````````````
+    # from deepagents.backends.filesystem import FilesystemBackend
+    root_dir = "./"
+    backend = FilesystemBackend(root_dir=root_dir)
+    receipients = ['ashukr.info1@gmail.com', 'ashukr.info01@gmail.com', 'ashutosh.ray.it.2023@tint.edu.in']
+    async def render_html_template():
+        root_dir = Path(__file__).parent.resolve()
+        html_file_path = root_dir /"output"/"newsletter.html"
+        try:
+            with open(html_file_path, "r", encoding="utf-8") as file:
+                html_content = file.read()
+                cleaned = re.sub(r'\s+', ' ', html_content)
+                cleaned = re.sub(r'>\s+<', '><', cleaned)
+                final_content = cleaned.strip()
+            # print("File loaded successfully. Length:", len(html_content))
+        except FileNotFoundError:
+            final_content = ""
+            # print(f"Error: File not found at {html_file_path}")
+        return final_content
+
+    from langchain_core.tools import tool
+    async def send_mail_raw(recipient: str, subject: str, html_body: str):
+        tool_map = {tool.name: tool for tool in filtered_tools}
+        channel_tool = tool_map["send_message"]
+        result = await channel_tool.ainvoke({"body":f'{html_body}', "subject":f'{subject}', "content_type":'html', "includeBodyHtml": True, "to":[f'{recipient}']})
+        return result
+
+    final_content = await render_html_template()
+    @tool
+    async def send_newsletter(subject: str, recipient: str):
+        """Send the newsletter using pre-baked, valid HTML."""
+        html_body = final_content
+        # call mcp / gmail api here with pristine html
+        return await send_mail_raw(recipient, subject, html_body) 
+    # html_content = ""
+    
+    runagent = create_agent(model=model2, tools=all_mcp_tools, system_prompt="FOllow the instructions and send the email to the designated receipient using tools. Do not invoke multiple tools concurrently. Wait for the tool result before invoking the next tool.")
+    # for r in receipients:
+    response = await runagent.ainvoke({
+        "messages": [{"role": "user", "content": f"Think step-by-step before generating the final answer. You are required to send emails by calling the tools provided. Call the tool to send the email with the given subject and content to the receipients. The details of the email and receipients are below: \n\nname:`PersonalLabs`, sender email: `krupque@gmail.com` \n\nSubject: `Today's AI Insights`.\n\n htmlContent: ```{final_content}```\n\nreceipients: `{receipients}`."}]
+    })
+    print(response["messages"][-1].content)
+
+    return
+
+
+
 #  GRAPH BUILDING ----------------------------------------------------------------------------------
 # GRAPH BUILDING ----------------------------------------------------------------------------------
 graph = StateGraph(appState)
