@@ -64,6 +64,24 @@ client = MultiServerMCPClient(
                         "YOUTUBE_API_KEY": os.getenv("YOUTUBE_API_KEY", ""),
                     },
                 },
+        "brevo": {
+                            "url": "https://mcp.brevo.com/v1/brevo_email_campaign_management/mcp",
+                            "transport": "http",
+                            "headers": {
+                                    "Authorization": f"Bearer {os.getenv('BREVO_MCP', '')}"
+                                        }
+                        },
+        
+        "product-hunt": {
+                                  "command": "E:\\agentic_workflows\\.venv\\Scripts\\product-hunt-mcp.exe",
+                                #   "command": "python",
+                                  "env": {
+                                        **os.environ,
+                                        "PRODUCT_HUNT_TOKEN": os.getenv("PRODUCT_HUNT_TOKEN", "")
+                                      },
+                                  "transport": "stdio",
+                                  "args": []
+                            }
     }
 )
 
@@ -183,7 +201,7 @@ async def ScraperNode(state: appState):
     print("description_responses:\n", all_transcripts)
     return {
         'video_transcripts': [t.script if hasattr(t, 'script') else t['script'] for t in all_transcripts], 
-            'video_url': structured_id.url, 'video_title': structured_id.title, 'video_title': structured_id.thumbnail}
+            'video_url': structured_id.url, 'video_title': structured_id.title, 'video_thumbnail': structured_id.thumbnail}
     # return
 
 
@@ -210,7 +228,7 @@ async def DesignNode(state: appState):
     runagent = create_deep_agent(model=model2,
                                  backend=backend,
                                  skills=[str(Path(root_dir)/"skills")],
-                                 system_prompt="Use the newsletter-design skill from the skills directory to format this content. The newsletter-design skill's markdown file is available at `skills/newsletter-design`.  Keep the top 3 stories out of the mix as the main content part and the rest under `Quick Hits` header."
+                                 system_prompt="Use the newsletter-design skill from the skills directory to format this content. The newsletter-design skill's markdown file is available at `skills/newsletter-design`. Keep the top 3 stories out of the mix as the main content part and the rest under `Quick Hits` header. Additionally, save the finished newsletter HTML to `output/newsletter.html` (relative to the working root). If a file already exists at that path, overwrite it — this path always holds the current/latest issue, not a history of past issues."
                                  )
     
 #         # 4. Invoke the agent
@@ -328,11 +346,11 @@ graph.add_edge(START, 'ScraperNode')
 # graph.add_edge(START, 'SendNode')
 graph.add_edge('ScraperNode', 'DesignNode')
 # graph.add_edge('DesignNode', 'JudgeNode')
-graph.add_edge('DesignNode', 'SendNode')
+# graph.add_edge('DesignNode', 'SendNode')
 # graph.add_edge('JudgeNode', 'SendNode')
 # graph.add_edge('ScraperNode', END)
-# graph.add_edge('DesignNode', END)
-graph.add_edge('SendNode', END)
+graph.add_edge('DesignNode', END)
+# graph.add_edge('SendNode', END)
 agent = graph.compile()
 
 
