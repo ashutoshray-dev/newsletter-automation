@@ -5,7 +5,7 @@ description: Turns raw AI/tech news content (headlines, summaries, links, a read
  
 # Rundown-Style Newsletter (PersonalLabs.ai)
  
-Turn a batch of raw content — news items, a sponsor blurb, a reader story, tool mentions, quick links — into a newsletter that follows the specific "Rundown AI" format: a recognizable daily-AI-newsletter structure with a casual-but-informed voice, short scannable sections, and a "Why it matters" beat after every major story. Produce a single deliverable: **the finished HTML file**, built from `assets/template.html`, saved to disk and presented to the user — this is what actually gets pasted into the sending platform. Don't narrate a separate drafting step or describe the content in plain prose first; go straight to building the HTML and let the rendered newsletter speak for itself. A short conversational note (what you picked for the top 3 and why) after presenting the file is fine — a parallel text draft of the newsletter itself is not.
+Turn a batch of raw content — news items, a sponsor blurb, a reader story, tool mentions, quick links — into a newsletter that follows the specific "Rundown AI" format: a recognizable daily-AI-newsletter structure with a casual-but-informed voice, short scannable sections, and a "Why it matters" beat after every major story. Produce a single deliverable: **the finished HTML file**, built from `/skills/newsletter-design/assets/template.html`, saved to disk and presented to the user — this is what actually gets pasted into the sending platform. Don't narrate a separate drafting step or describe the content in plain prose first; go straight to building the HTML and let the rendered newsletter speak for itself. A short conversational note (what you picked for the top 3 and why) after presenting the file is fine — a parallel text draft of the newsletter itself is not.
  
 ## Choosing the top 3
  
@@ -19,10 +19,10 @@ Before touching the template, triage every story in the user's source material:
 
 ## The format, section by section
  
-Study `references/format-example.md` for a full worked example (a real issue, dissected) before writing — matching the *rhythm* of this format (short paragraphs, specific numbers, one bolded lead-in per paragraph) matters as much as hitting every section.
+Study `/skills/newsletter-design/references/format-example.md` for a full worked example (a real issue, dissected) before writing — matching the *rhythm* of this format (short paragraphs, specific numbers, one bolded lead-in per paragraph) matters as much as hitting every section.
  
 **1. Greeting + teaser**
-`**Good morning, and welcome to our new readers community.**` followed by one sentence teasing the single best story of the three, then a second sentence adding a specific detail or number from it. If the user hasn't given a reader name/count, use a sensible placeholder and flag it as a placeholder rather than inventing a fake number.
+`**Good morning, and welcome to our readers community.**` followed by one sentence teasing the single best story of the three, then a second sentence adding a specific detail or number from it. If the user hasn't given a reader name/count, use a sensible placeholder and flag it as a placeholder rather than inventing a fake number.
  
 **2. "In today's [topic] rundown:"**
 A bolded lead-in followed by a flat bullet list of exactly the 3 chosen headline titles (no descriptions) — these are the exact headlines used in the TOP 3 section below, in the same order.
@@ -31,7 +31,7 @@ A bolded lead-in followed by a flat bullet list of exactly the 3 chosen headline
 A section divider (renders as a dark bar in HTML), then one block per chosen story — exactly 3 (or fewer only if the source material genuinely doesn't supply 3), each with:
 - **Eyebrow**: the source/company name in caps, small text above the headline (e.g. `OPENAI`, `PERPLEXITY`). For a sponsored slot use `TOGETHER WITH [SPONSOR]` or `PRESENTED BY [SPONSOR]`.
 - **Headline**: one relevant emoji + a bold, punchy headline (often a pun or wordplay), which links to the source.
-- **Image** (if the user supplied one, or describe a placeholder) with a one-line `Image source: X` caption.
+- **Thumbnail**: mandatory for every video story. Render the video's thumbnail image directly under the headline, linking the image itself to the video URL, with a one-line `Image source: YouTube` caption beneath it. The thumbnail URL is supplied alongside the story — never omit it, never substitute a placeholder. If the source material genuinely has no image for a story (a non-video story, or a broken/missing thumbnail URL), only then may you omit the image block, and you must say so explicitly in your conversational note.
 - **The Rundown:** one to two sentences summarizing what happened, written like a person catching a friend up — not a press release. Hyperlink the verb (`published`, `launched`, `announced`) rather than a generic "here" or "source" link.
 - **The details:** a bullet list, 3–4 bullets, each one factual and specific — include real numbers, dollar amounts, percentages, or dates whenever the source material has them. Don't pad with vague bullets to hit a count.
 - **Why it matters:** one to two sentences of analysis/context — this is the "so what," not a restatement of the details. Sponsored blocks skip this and instead end with a bolded CTA line (`_[Get the guide](url)_.`).
@@ -46,8 +46,7 @@ A second section divider, then lighter-weight items:
 - **Highlights / quick links**: a short bulleted list linking out to related content (past issues, guides, events) with a one-line label each.
 
 **5. Sign-off**
-`See you soon,` followed by an italicized byline naming the (fictional-if-unspecified) team, e.g. `_[Names] — the human behind PersonalLabs.ai_`.
-The Names list contains: Ashutosh
+`See you soon,` followed by an italicized byline naming the (fictional-if-unspecified) team, e.g. `_[Names] — the humans behind PersonalLabs.ai_`.
  
 ## Voice notes
  
@@ -57,12 +56,12 @@ The Names list contains: Ashutosh
 
 ## Building the HTML
  
-1. Read `references/email-html-constraints.md` first — table-based layout and inline styles are load-bearing for this format, not a nice-to-have, since the output has to survive Outlook/Gmail rendering.
-2. Start from `assets/template.html`. It already has: the masthead bar (brand name only — no date or issue-number field, don't add one back in), the greeting block, the bulleted "today's rundown" list, a reusable story block (eyebrow / headline+emoji / image / Rundown / details / why-it-matters) reserved for the top 3, a reusable sponsored block, the QUICK HITS divider, a reusable "everything else in AI" one-liner row, and the footer. Duplicate the story block up to 3 times for the chosen stories and the one-liner row once per leftover story — don't invent a fixed count for the one-liners.
+1. Read `/skills/newsletter-design/references/email-html-constraints.md` first — table-based layout and inline styles are load-bearing for this format, not a nice-to-have, since the output has to survive Outlook/Gmail rendering.
+2. Start from `/skills/newsletter-design/assets/template.html`. It already has: the masthead bar (brand name only — no date or issue-number field, don't add one back in), the greeting block, the bulleted "today's rundown" list, a reusable story block (eyebrow / headline+emoji / image / Rundown / details / why-it-matters) reserved for the top 3, a reusable sponsored block, the QUICK HITS divider, a reusable "everything else in AI" one-liner row, and the footer. Duplicate the story block up to 3 times for the chosen stories and the one-liner row once per leftover story — don't invent a fixed count for the one-liners.
 3. The template's visual identity — a warm ink (`#1C1A2E`) masthead and section dividers, cream (`#F7F3EC`/`#FFFDF9`) backgrounds and cards, a hairline `#E9E1D0` card border, burnt-amber (`#B8501E`/`#D9812F`) links and accents, and a serif (Georgia) + system-sans font pairing for headlines vs. body — is deliberately its own identity, not a copy of any specific existing newsletter's black/blue palette. Keep it consistent issue to issue so PersonalLabs.ai reads as one recognizable publication; don't redesign the palette per request, and don't drift it back toward a generic dark-mode/blue-accent AI-newsletter look.
 4. The newsletter name is always **PersonalLabs.ai** — it's hardcoded into the template's masthead and footer. Don't add a date, issue number, or timestamp anywhere near the top of the newsletter; the masthead shows only the brand name.
-5. Swap in real images/links from the user's source material where given; where the user hasn't supplied an image, either omit the image block for that story or use a plain placeholder and say so.
-6. Save the finished file to `output/newsletter.html` (relative to the working root). If a file already exists at that path, overwrite it — this path always holds the current/latest issue, not a running history of past issues. Present the file to the user and tell them plainly that the HTML is meant to be pasted into their sending platform's HTML/code view (Beehiiv, Mailchimp, Substack, etc.), not sent as a raw attachment.
+5. Swap in real images/links from the user's source material where given. For video stories, the thumbnail URL is passed as `{{STORY_THUMBNAIL_URL}}` and is mandatory — the template expects it directly under the headline with `Image source: YouTube`. Do not omit it unless the thumbnail is genuinely missing; if so, note that explicitly.
+6. **Save the finished file to `output/newsletter.html` (relative to the working root).** This is a required deliverable — after building the HTML, write the complete file to disk at `output/newsletter.html`. If a file already exists at that path, overwrite it — this path always holds the current/latest issue, not a running history of past issues. Use the filesystem backend available to you to write the file; do not leave the newsletter only in your response text. Present the file to the user and tell them plainly that the HTML is meant to be pasted into their sending platform's HTML/code view (Beehiiv, Mailchimp, Substack, etc.), not sent as a raw attachment.
 
 ## When the ask is smaller
  
