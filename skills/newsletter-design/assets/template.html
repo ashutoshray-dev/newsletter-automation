@@ -15,34 +15,34 @@
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:#F5F6FA;">
- 
+
 <!-- OUTER WRAPPER -->
 <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#F5F6FA" style="background-color:#F5F6FA;">
 <tr><td align="center" valign="top" style="padding:16px 8px;">
- 
+
   <!-- CONTENT COLUMN -->
   <table role="none" class="col-600" width="640" border="0" cellspacing="0" cellpadding="0" style="width:640px;max-width:640px;">
- 
+
     <!-- MASTHEAD -->
     <tr><td bgcolor="#000000" style="background-color:#000000;border-radius:10px 10px 0 0;padding:14px 20px;">
       <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
         <td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFFFFF;font-size:16px;font-weight:700;">{{NEWSLETTER_NAME}}</td>
-        <td align="right" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#AAAAAA;font-size:12px;">{{ISSUE_DATE}}</td>
+        <!-- <td align="right" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#AAAAAA;font-size:12px;">{{ISSUE_DATE}}</td> -->
       </tr></table>
     </td></tr>
- 
+
     <!-- WHITE CARD START -->
     <tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;">
       <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0">
- 
+
         <!-- GREETING -->
         <tr><td class="px-content" style="padding:20px 20px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#000000;">
-          <b>Good morning, and welcome to our new readers community.</b> {{TEASER_SENTENCE_1}}
+          <b>Good morning, and welcome to our readers community.</b> {{TEASER_SENTENCE_1}}
         </td></tr>
         <tr><td class="px-content" style="padding:4px 20px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#000000;">
           {{TEASER_SENTENCE_2}}
         </td></tr>
- 
+
         <!-- TODAY'S RUNDOWN LIST -->
         <tr><td class="px-content" style="padding:0 20px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;color:#000000;">
           <b>In today's {{TOPIC}} rundown:</b>
@@ -55,17 +55,17 @@
             <li>{{HEADLINE_4}}</li>
           </ul>
         </td></tr>
- 
+
       </table>
     </td></tr>
- 
+
     <!-- SECTION DIVIDER: LATEST DEVELOPMENTS -->
     <tr><td bgcolor="#000000" style="background-color:#000000;padding:10px 20px;">
       <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
         <td align="center" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;">LATEST DEVELOPMENTS</td>
       </tr></table>
     </td></tr>
- 
+
     <!-- ============================= -->
     <!-- REUSABLE: ORGANIC STORY BLOCK  -->
     <!-- duplicate this <tr> for each story, replace {{...}} tokens -->
@@ -76,10 +76,10 @@
         <tr><td style="padding:2px 18px 10px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;color:#000000;">
           {{STORY_EMOJI}} <a href="{{STORY_URL}}" style="color:#000000;text-decoration:underline;text-decoration-color:#255bee;">{{STORY_HEADLINE}}</a>
         </td></tr>
-        <!-- optional image; delete this <tr> if no image supplied -->
-        <tr><td style="padding:0 18px 6px;">
-          <img src="{{STORY_IMAGE_URL}}" alt="{{STORY_HEADLINE}}" width="100%" style="display:block;width:100%;max-width:100%;border-radius:4px;">
-          <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-style:italic;color:#666666;padding-top:4px;">Image source: {{STORY_IMAGE_SOURCE}}</div>
+        <!-- mandatory video thumbnail; linked to the video URL -->
+        <tr><td style="padding:0 18px 10px;">
+          <a href="{{STORY_URL}}" style="text-decoration:none;"><img src="{{STORY_THUMBNAIL_URL}}" alt="{{STORY_HEADLINE}}" width="100%" style="display:block;width:100%;max-width:100%;border-radius:4px;border:none;"></a>
+          <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-style:italic;color:#666666;padding-top:4px;">Image source: YouTube</div>
         </td></tr>
         <tr><td style="padding:8px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#000000;">
           <b>The Rundown:</b> {{STORY_RUNDOWN_TEXT}}
@@ -99,7 +99,7 @@
       </table>
     </td></tr>
     <!-- END ORGANIC STORY BLOCK -->
- 
+
     <!-- ============================= -->
     <!-- REUSABLE: SPONSORED BLOCK      -->
     <!-- ============================= -->
@@ -126,14 +126,14 @@
       </table>
     </td></tr>
     <!-- END SPONSORED BLOCK -->
- 
+
     <!-- SECTION DIVIDER: QUICK HITS -->
     <tr><td bgcolor="#000000" style="background-color:#000000;padding:10px 20px;">
       <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0"><tr>
         <td align="center" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFFFFF;font-size:13px;font-weight:700;letter-spacing:1px;">QUICK HITS</td>
       </tr></table>
     </td></tr>
- 
+
     <!-- REUSABLE: COMMUNITY / READER SPOTLIGHT (delete if no reader story supplied) -->
     <tr><td style="padding:14px 8px;">
       <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
@@ -144,7 +144,7 @@
         </td></tr>
       </table>
     </td></tr>
- 
+
     <!-- REUSABLE: TRENDING TOOLS + EVERYTHING-ELSE LIST BLOCK -->
     <tr><td style="padding:14px 8px;">
       <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
@@ -159,7 +159,7 @@
         <tr><td align="right" style="padding:0 18px 14px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;font-style:italic;color:#666666;">*Sponsored Listing</td></tr>
       </table>
     </td></tr>
- 
+
     <tr><td style="padding:0 8px 14px;">
       <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
         <tr><td style="padding:14px 18px 4px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;color:#000000;">📰 Everything else in AI today</td></tr>
@@ -171,7 +171,7 @@
         <tr><td style="padding:8px 18px 14px;"></td></tr>
       </table>
     </td></tr>
- 
+
     <!-- REUSABLE: HIGHLIGHTS / QUICK LINKS -->
     <tr><td style="padding:0 8px 14px;">
       <table role="none" width="100%" border="1" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #F1F1F1;border-radius:6px;border-collapse:separate;">
@@ -185,23 +185,22 @@
         </td></tr>
       </table>
     </td></tr>
- 
+
     <!-- FOOTER -->
     <tr><td bgcolor="#222222" style="background-color:#222222;border-radius:0 0 10px 10px;padding:20px;">
       <table role="none" width="100%" border="0" cellspacing="0" cellpadding="0">
         <tr><td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;color:#FFFFFF;padding-bottom:8px;">See you soon,</td></tr>
-        <tr><td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-style:italic;color:#CCCCCC;padding-bottom:14px;">{{TEAM_BYLINE}} — the human behind {{NEWSLETTER_NAME}}</td></tr>
+        <tr><td align="left" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-style:italic;color:#CCCCCC;padding-bottom:14px;">_Ashutosh — the human behind {{NEWSLETTER_NAME}}</td></tr>
         <tr><td align="center" style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;color:#999999;">© {{YEAR}} {{NEWSLETTER_NAME}} · <a href="{{UNSUBSCRIBE_URL}}" style="color:#999999;text-decoration:underline;">Unsubscribe</a></td></tr>
       </table>
     </td></tr>
- 
+
   </table>
   <!-- END CONTENT COLUMN -->
- 
+
 </td></tr>
 </table>
 <!-- END OUTER WRAPPER -->
- 
+
 </body>
 </html>
- 

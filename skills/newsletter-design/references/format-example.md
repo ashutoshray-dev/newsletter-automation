@@ -4,7 +4,7 @@ This is a real issue's structure with the reasoning behind each part. Match this
 
 ---
 
-**Good morning, and welcome to our new readers community.** OpenAI named its first in-house AI chip Jalapeño, and the first benchmarks just came out appropriately spicy.
+**Good morning, and welcome to our readers community.** OpenAI named its first in-house AI chip Jalapeño, and the first benchmarks just came out appropriately spicy.
 
 The company's internal tests have the chip beating Nvidia's flagship GPUs on both speed and power efficiency, with a design OpenAI credits its Astra model and Codex for helping create in nine months.
 
@@ -27,6 +27,9 @@ The company's internal tests have the chip beating Nvidia's flagship GPUs on bot
 ###### OPENAI
 #### 🌶️ **OpenAI's Jalapeño chip brings the heat**
 
+![OpenAI's Jalapeño chip](https://img.youtube.com/vi/abc123/hqdefault.jpg)
+*Image source: YouTube*
+
 **The Rundown:** OAI just [published](url) the first benchmark results for Jalapeño, the custom chip it built with Broadcom to run AI models (not train them), with its tests showing wins over Nvidia's flagship systems on both speed and power efficiency.
 
 **The details:**
@@ -38,6 +41,26 @@ The company's internal tests have the chip beating Nvidia's flagship GPUs on bot
 **Why it matters:** Google's in-house TPUs have been a good example of what a lab gains from owning its silicon, and the club is filling up fast with Anthropic, Amazon, and Microsoft also planning their own designs. If Jalapeño's numbers hold, OAI gets cheaper, faster tokens and a tighter, personalized design loop for each model after.
 
 *Why this works*: "The Rundown" is one sentence of pure what-happened. "The details" is dense with real numbers (700W vs 1,200W, 3.6x, nine months, 2027) — this is the section that would look thin and generic if the numbers were dropped. "Why it matters" zooms out to the competitive landscape rather than repeating the details.
+
+---
+
+###### PERPLEXITY
+#### 📦 **New startup takes AI from words to physics**
+
+![Physical Intelligence robot](https://img.youtube.com/vi/def456/hqdefault.jpg)
+*Image source: YouTube*
+
+**The Rundown:** A new stealth startup called **Physical Intelligence** just [launched](url) with $70M from Thrive, Khosla, and Lux to build foundation models that understand the physical world — robots that can tie shoelaces, fold laundry, manipulate deformable objects.
+
+**The details:**
+* The team includes alumni from Google DeepMind, Tesla, and UC Berkeley's BAIR lab.
+* Their π₀ model demonstrates zero-shot generalization to unseen tasks like folding a shirt or bussing a table.
+* $70M Series A led by Thrive Capital, with Khosla Ventures and Lux Capital participating.
+* Goal: ship a general-purpose robot foundation model that works "out of the box" on any hardware.
+
+**Why it matters:** If language models gave us reasoning, π₀-style models give us *embodied* reasoning — the missing piece for useful home/warehouse robots. The investors backing this (Thrive, Khosla, Lux) are the same cohort that bet early on OpenAI and Anthropic.
+
+*Why this works*: same "Rundown/details/why it matters" rhythm. Notice the details bullets are all concrete (names, $, capabilities) — no fluff. "Why it matters" connects to the broader robotics race and investor signal.
 
 ---
 
@@ -73,6 +96,26 @@ I'm 71 years old, retired from owning a large cattle-feeding operation, and fair
 _See the full workflow [here](url). How do you use AI? [Tell us](url) for a chance to be featured._
 
 *Why this works*: this section reads like an actual pasted quote from a submission, not a rewritten summary — preserve the contributor's own voice and specific numbers.
+
+---
+
+###### CLAUDE
+#### 🎙️ **Build a website hands-free with Claude Voice**
+
+![Claude Voice demo](https://img.youtube.com/vi/ghi789/hqdefault.jpg)
+*Image source: YouTube*
+
+**The Rundown:** Anthropic [demoed](url) a voice-driven workflow where you talk to Claude and it builds a working site in real time — no code, just conversation.
+
+**The details:**
+* Uses the new computer-use capability in Claude 3.5 Sonnet to drive a browser.
+* You describe the site ("a portfolio with dark mode and a contact form") and watch it appear.
+* Still early — works best for simple, single-page sites; complex logic needs manual fixes.
+* Anthropic says voice + computer-use is a new interaction paradigm they'll iterate on fast.
+
+**Why it matters:** Voice-to-code is the fastest path to "anyone can build software" — lower the floor, don't just raise the ceiling. If this works reliably, it changes who gets to ship products.
+
+*Why this works*: same rhythm. The thumbnail shows the actual demo, not a generic logo. "Why it matters" ties the demo to the bigger accessibility narrative.
 
 ---
 
