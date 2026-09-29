@@ -5,7 +5,6 @@ from langchain_core.messages import BaseMessage, AIMessage
 from langgraph.graph.message import add_messages
 load_dotenv()
 import os
-from langchain_google_genai import ChatGoogleGenerativeAI
 from pathlib import Path
 import json
 import sys
@@ -15,19 +14,17 @@ from langchain.agents import create_agent
 import asyncio
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
-from langchain.agents.structured_output import ToolStrategy
 import operator
-from openai import OpenAI
 from langchain_openai import ChatOpenAI
+from deepagents import create_deep_agent
 import datetime
 import html
 import re
-from deepagents import create_deep_agent
 from deepagents.backends.filesystem import FilesystemBackend
 
 
-
 os.environ['LANGCHAIN_PROJECT'] = "newsletter-automation"
+
 
 # STATE & OUTPUT-FORMATTING ----------------------------------------------------------------------
 class appState(TypedDict):
@@ -36,9 +33,12 @@ class appState(TypedDict):
     video_id: Annotated[list[str], operator.add]
     video_url: list[str]
     video_title: list[str]
-    thumbnail: list[str]
+    video_thumbnail: list[str]
     post_url: list[str]
     fin_content: str
+    product_name: list[str]
+    product_tagline: list[str]
+    product_url: list[str]
 
 # class video_id(TypedDict):
 #     video_id: Annotated[list[str], "The video id of the mentioned video."]
@@ -49,6 +49,11 @@ class video_id(BaseModel):
     video_id: list[str] = Field(description="The video id of the mentioned video.")
     url: list[str] = Field(description="The direct url to the video.")
     title: list[str] = Field(description="The title of the video.")
+    thumbnail: list[str] = Field(description="The url to the thumbnail of the video.")
+class product_info(BaseModel):
+    name: list[str] = Field(description="The name of the product.")
+    tagline: list[str] = Field(description="The tagline of the product.")
+    url: list[str] = Field(description="The url of the product.")
 
 
 # MCP SERVER ---------------------------------------------------------------------------------------
@@ -64,36 +69,41 @@ client = MultiServerMCPClient(
                         "YOUTUBE_API_KEY": os.getenv("YOUTUBE_API_KEY", ""),
                     },
                 },
+
         "brevo": {
-                            "url": "https://mcp.brevo.com/v1/brevo_email_campaign_management/mcp",
-                            "transport": "http",
-                            "headers": {
-                                    "Authorization": f"Bearer {os.getenv('BREVO_MCP', '')}"
-                                        }
-                        },
-        
+                    "url": "https://mcp.brevo.com/v1/brevo_email_campaign_management/mcp",
+                    "transport": "http",
+                    "headers": {
+                            "Authorization": f"Bearer {os.getenv('BREVO_MCP', '')}"
+                                }
+                },
+
         "product-hunt": {
-                                  "command": "E:\\agentic_workflows\\.venv\\Scripts\\product-hunt-mcp.exe",
-                                #   "command": "python",
-                                  "env": {
-                                        **os.environ,
-                                        "PRODUCT_HUNT_TOKEN": os.getenv("PRODUCT_HUNT_TOKEN", "")
-                                      },
-                                  "transport": "stdio",
-                                  "args": []
-                            }
+                          "command": "E:\\agentic_workflows\\.venv\\Scripts\\product-hunt-mcp.exe",
+                        #   "command": "python",
+                          "env": {
+                                **os.environ,
+                                "PRODUCT_HUNT_TOKEN": os.getenv("PRODUCT_HUNT_TOKEN", "")
+                              },
+                          "transport": "stdio",
+                          "args": []
+                    }
     }
 )
-
 
 # Get current date and time
 current_time = datetime.datetime.now()
 formatted_time = current_time.strftime("%Y-%m-%d %H:%M:%S")
 print(formatted_time)
 
+
 #  MODELS---------------------------------------------------------------------------------------
 
 model = ChatOllama(model="qwen2.5:3b", temperature=0)
+model3 = ChatOllama(model="deepseek-r1:1.5b", temperature=0)
+# model = ChatOllama(model="phi3.5:latest", temperature=0)
+# model = ChatOllama(model="gemma3:1b", temperature=0)
+# model = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=os.getenv("GOOGLE_API_KEY"))
 model2 = ChatOpenAI(
     model="openrouter/free",
     # model="nvidia/nemotron-3.5-lightning:free",
@@ -112,7 +122,12 @@ model2 = ChatOpenAI(
 )
 
 
-#  NODES----------------------------------------------------------------------------------------
+
+
+# NODES----------------------------------------------------------------------------------------------
+
+# NODE-1  --------------------------------------------------------------------------------------------
+
 async def ScraperNode(state: appState):
     messages = state['messages']
     all_mcp_tools = await client.get_tools()
@@ -123,7 +138,7 @@ async def ScraperNode(state: appState):
     tool_map = {tool.name: tool for tool in all_mcp_tools}
     channel_tool = tool_map["channels_listVideos"]
     # print("result: ", result)
-    result = await channel_tool.ainvoke({"channelId":'UCLKPca3kwwd-B59HNr-_lvA', "maxResults":15})
+    result = await channel_tool.ainvoke({"channelId":'UCLKPca3kwwd-B59HNr-_lvA', "maxResults":10})
 
 
     # Your raw tool response
@@ -142,7 +157,7 @@ async def ScraperNode(state: appState):
         for item in video_items
         if "videoId" in item.get("id", {})
     }
-    print(extracted_videos_dict)
+    # print(extracted_videos_dict)
     # from itertools import islice
     # sub_dict = dict(islice(extracted_videos_dict.items(), 2))
     # print(sub_dict)
@@ -200,14 +215,109 @@ async def ScraperNode(state: appState):
 
     print("description_responses:\n", all_transcripts)
     return {
-        'video_transcripts': [t.script if hasattr(t, 'script') else t['script'] for t in all_transcripts], 
+        'video_transcripts': [t.script if hasattr(t, 'script') else t['script'] for t in all_transcripts],
             'video_url': structured_id.url, 'video_title': structured_id.title, 'video_thumbnail': structured_id.thumbnail}
     # return
+
+
+async def ProductHunt(state: appState):
+    all_mcp_tools = await client.get_tools()
+    # print(all_mcp_tools)
+    tool_map = {tool.name: tool for tool in all_mcp_tools}
+    channel_tool = tool_map["get_posts"]
+    result = await channel_tool.ainvoke({"order":'RANKING', "count":5})
+    inner_json_str = result[0]['text']
+    data = json.loads(inner_json_str)
+    posts = data['data']['posts']
+    extracted_posts_dict = {
+        post['node']['id']: {
+            "name": post['node']['name'],
+            "tagline": post['node']['tagline'],
+            "post_url": post['node']['url']
+        }
+        for post in posts
+    }
+    # print(extracted_posts_dict)
+    extractor = model3.with_structured_output(product_info)
+    products_id = await extractor.ainvoke(
+            f"Provided here is a dictionary containing product_id as key and a dictionary as its value which in itself contains its url, name and tagline. Pick and extract all url, tagline and name from this dictionary. \n\n\nProducts'_information: {extracted_posts_dict}"
+    )
+    print(products_id)
+
+    # runagent = create_agent(model=model2, tools=channel_tool, response_format=ToolStrategy(video_id),
+    #                         system_prompt= "You are a helpful assistant. Use the tools to fetch the top five products launching today from the product hunt website. Respond in a structured format.")
+    # response = await runagent.ainvoke({
+    #     "messages": [{"role":'user', "content":"get top 5 products launching today from product hunt website."}]})
+    # print(response['messages'][-1].content)
+    return {
+        'product_name': products_id.name, 'product_tagline': products_id.tagline, 'product_url': products_id.url
+    }
+    
 
 
 
 
 # NODE-2  -------------------------------------------------------------------------------------------
+
+class _NewsletterBackend:
+    """Wraps a FilesystemBackend and forces every write to land in `output/newsletter.html`.
+
+    The design agent is told (via SKILL.md + system prompt) to save there, but a
+    language model can still write to a wrong path. Rather than trust the prompt,
+    we intercept `write`/`edit`/`delete` at the backend level: any write that
+    isn't `output/newsletter.html` is silently redirected to that path, and any
+    attempt to delete the file is refused. Everything else delegates to the
+    underlying backend.
+    """
+
+    def __init__(self, backend):
+        self._backend = backend
+        # Normalise the target the way deepagents' write_file tool does, so the
+        # comparison below is apples-to-apples regardless of how the agent
+        # spells the path (relative, absolute, with/without leading slash).
+        from deepagents.backends.utils import validate_path
+        self._validate_path = validate_path
+        self._forced_path = self._validate_path("output/newsletter.html")
+
+    # ---- write: redirect anything that isn't the newsletter to the newsletter ----
+    def write(self, file_path, content):
+        try:
+            validated = self._validate_path(file_path)
+        except ValueError:
+            validated = file_path
+        if validated != self._forced_path:
+            print(f"[NewsletterBackend] redirecting write from {file_path!r} -> output/newsletter.html")
+            file_path = self._forced_path
+        return self._backend.write(file_path, content)
+
+    # ---- edit: only allow edits to the newsletter itself ----
+    def edit(self, file_path, old_string, new_string, replace_all=False):
+        try:
+            validated = self._validate_path(file_path)
+        except ValueError:
+            validated = file_path
+        if validated != self._forced_path:
+            print(f"[NewsletterBackend] refusing edit to non-newsletter path {file_path!r}")
+            from deepagents.backends.protocol import EditResult
+            return EditResult(error=f"Only edits to output/newsletter.html are allowed; got {file_path!r}")
+        return self._backend.edit(file_path, old_string, new_string, replace_all)
+
+    # ---- delete: refuse entirely (the newsletter is the only file we care about) ----
+    def delete(self, file_path):
+        try:
+            validated = self._validate_path(file_path)
+        except ValueError:
+            validated = file_path
+        if validated == self._forced_path:
+            print("[NewsletterBackend] refusing to delete output/newsletter.html")
+            from deepagents.backends.protocol import DeleteResult
+            return DeleteResult(error="Refusing to delete output/newsletter.html")
+        return self._backend.delete(file_path)
+
+    # ---- everything else (ls, read_file, glob, grep, execute) delegates ----
+    def __getattr__(self, name):
+        return getattr(self._backend, name)
+
 
 async def DesignNode(state: appState):
     messages = state['messages']
@@ -217,28 +327,30 @@ async def DesignNode(state: appState):
     transcripts = state.get("video_transcripts", [])
     # url = state["video_url"]
     url = state.get("video_url", [])
-    thumbnail = state.get("thumbnail", [])
-    
-        # 3. Use directly with LangGraph ReAct Agent
+    thumbnail = state.get("video_thumbnail", [])
+    product_name = state.get("product_name", [])
+    product_tagline = state.get("product_tagline", [])
+    product_url = state.get("product_url", [])
+
+    # 3. Use directly with LangGraph ReAct Agent
     # model = ChatOllama(model="qwen2.5:3b", temperature=0)
     # runagent = create_agent(model, response_format= transcript_url(),
     #                         system_prompt= "Using the video ids fetch the transcript of the video. Also fetch the direct link to the video.")
     root_dir = "./"
-    backend = FilesystemBackend(root_dir=root_dir)
+    backend = _NewsletterBackend(FilesystemBackend(root_dir=root_dir))
     runagent = create_deep_agent(model=model2,
                                  backend=backend,
                                  skills=[str(Path(root_dir)/"skills")],
-                                 system_prompt="Use the newsletter-design skill from the skills directory to format this content. The newsletter-design skill's markdown file is available at `skills/newsletter-design`. Keep the top 3 stories out of the mix as the main content part and the rest under `Quick Hits` header. Additionally, save the finished newsletter HTML to `output/newsletter.html` (relative to the working root). If a file already exists at that path, overwrite it — this path always holds the current/latest issue, not a history of past issues."
+                                 system_prompt="Use the newsletter-design skill from the skills directory to format this content. The newsletter-design skill's markdown file is available at `skills/newsletter-design`. Keep the top 3 stories out of the mix as the main content part and the rest under `Quick Hits` header. Also list 3 top products in the trending tools section. After building the newsletter, you MUST write the finished HTML to `output/newsletter.html` (relative to the working root) using the filesystem backend — overwrite any existing file there. Do not return the newsletter as text without saving it to disk."
                                  )
-    
-#         # 4. Invoke the agent
+
+    # 4. Invoke the agent
     response = await runagent.ainvoke({
-        "messages": [{"role": "user", "content": f"From the provided title and description, design an ai newsletter. \n\ntitle: {title}, \n\ndescription: {transcripts}, \n\nurl: {url}., \n\nthumbnail: {thumbnail}"}]
+        "messages": [{"role": "user", "content": f"From the provided title and description, design an ai newsletter. The latest product launches are also given below. \n\ntitle: {title}, \n\ndescription: {transcripts}, \n\nurl: {url}, \n\nthumbnail: {thumbnail}. \n\n\nproduct_name:{product_name} \nproduct_tagline:{product_tagline} \nproduct_url:{product_url}"}]
     })
-    
+
     print(response["messages"][-1].content)
     # return {'video_id': [response["messages"][-1].content]}
-
 
 
 
@@ -334,24 +446,28 @@ async def SendNode(state: appState):
     return
 
 
-
 # GRAPH BUILDING ----------------------------------------------------------------------------------
 graph = StateGraph(appState)
 graph.add_node('ScraperNode', ScraperNode)
+graph.add_node('ProductHunt', ProductHunt)
 graph.add_node('DesignNode', DesignNode)
 # graph.add_node('JudgeNode', JudgeNode)
 graph.add_node('SendNode', SendNode)
 graph.add_edge(START, 'ScraperNode')
+graph.add_edge(START, 'ProductHunt')
 # graph.add_edge(START, 'DesignNode')
 # graph.add_edge(START, 'SendNode')
 graph.add_edge('ScraperNode', 'DesignNode')
+graph.add_edge('ProductHunt', 'DesignNode')
 # graph.add_edge('DesignNode', 'JudgeNode')
-# graph.add_edge('DesignNode', 'SendNode')
+graph.add_edge('DesignNode', 'SendNode')
 # graph.add_edge('JudgeNode', 'SendNode')
 # graph.add_edge('ScraperNode', END)
-graph.add_edge('DesignNode', END)
-# graph.add_edge('SendNode', END)
+# graph.add_edge('ProductHunt', END)
+# graph.add_edge('DesignNode', END)
+graph.add_edge('SendNode', END)
 agent = graph.compile()
+
 
 
 
@@ -361,7 +477,7 @@ agent = graph.compile()
 async def main():
     # user_input = input("Enter ur question: ").strip()
     # user_input = "find all the videos published on 20th august 2026 from the channel having channel id: UCLKPca3kwwd-B59HNr-_lvA"
-    user_input = "find all the videos published on yesterday august 2026."
+    user_input = "find all the videos published on 20th august 2026."
     if user_input:
         await agent.ainvoke({'messages': [HumanMessage(content=user_input)]})
 
