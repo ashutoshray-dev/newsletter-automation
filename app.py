@@ -40,8 +40,6 @@ class appState(TypedDict):
     product_tagline: list[str]
     product_url: list[str]
 
-# class video_id(TypedDict):
-#     video_id: Annotated[list[str], "The video id of the mentioned video."]
 
 class transcript_url(BaseModel):
     script: str = Field(description="The full description of the video.")
@@ -106,10 +104,12 @@ model3 = ChatOllama(model="deepseek-r1:1.5b", temperature=0)
 # model = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=os.getenv("GOOGLE_API_KEY"))
 model2 = ChatOpenAI(
     model="openrouter/free",
+    # model="poolside/laguna-s-2.1:free",
     # model="nvidia/nemotron-3.5-lightning:free",
     openai_api_key=os.environ.get("OPENROUTER_API_KEY"),
     openai_api_base="https://openrouter.ai/api/v1",
     temperature=0,
+    verbose=True,
     model_kwargs={
         'parallel_tool_calls': False,
     },
@@ -175,7 +175,7 @@ async def ScraperNode(state: appState):
     # extractor needed for smaller llms that can't give structured output with so much memory
     extractor = model.with_structured_output(video_id)
     structured_id = await extractor.ainvoke(
-        f"Provided here is a dictionary containing video_id as key and a dictionary as its value which in itself contains its url, title and its publish-time. For each video_id, first look at the published_at value and compare it with the current time. Pick and extract all video_ids, url, thumbnail and title from this dictionary whose difference between publish-time and current time is less than 24 hours.  \ncurrent time: {formatted_time}. \n\n\nvideos'_information: {extracted_videos_dict}"
+        f"Provided here is a dictionary containing video_id as key and a dictionary as its value which in itself contains its url, title and its publish-time. For each video_id, first look at the published_at value and compare it with the current time. Pick and extract all video_ids, url, thumbnail and title from this dictionary whose difference between publish-time and current time is less than 24 hours. Pick at least 3 stories from the pool provided. No less than 3 stories will be acceptable.  \ncurrent time: {formatted_time}. \n\n\nvideos'_information: {extracted_videos_dict}"
 )
     video_ids = structured_id.video_id
 #     # video_url = structured_id.url
@@ -337,7 +337,7 @@ async def DesignNode(state: appState):
     # runagent = create_agent(model, response_format= transcript_url(),
     #                         system_prompt= "Using the video ids fetch the transcript of the video. Also fetch the direct link to the video.")
     root_dir = "./"
-    backend = _NewsletterBackend(FilesystemBackend(root_dir=root_dir))
+    backend = FilesystemBackend(root_dir=root_dir)
     runagent = create_deep_agent(model=model2,
                                  backend=backend,
                                  skills=[str(Path(root_dir)/"skills")],
@@ -368,25 +368,7 @@ async def SendNode(state: appState):
     create_campaign_tool = tools_by_name["create_email_campaign"]
     send_campaign_tool = tools_by_name["send_email_campaign_now"]
     # print(create_campaign_tool.name)
-    # from langchain_core.tools import StructuredTool
-    #  ``````````````````````````````````````````````````````````````````
-    # def sanitize_tool(tool):
-    #     orig_coroutine = tool.coroutine
-
-    #     async def wrapped_coroutine(**kwargs):
-    #         # Remove all arguments that are None / null
-    #         cleaned_kwargs = {k: v for k, v in kwargs.items() if v is not None}
-    #         return await orig_coroutine(**cleaned_kwargs)
-
-    #     tool.coroutine = wrapped_coroutine
-    #     return tool
-    # # Apply to all MCP tools before passing to create_deep_agent
-    # cleaned_tools = [sanitize_tool(t) for t in filtered_tools]
-    #   ``````````````````````````````````````````````````````````````````````
-    # from deepagents.backends.filesystem import FilesystemBackend
-    # root_dir = "./"
-    # backend = FilesystemBackend(root_dir=root_dir)
-    receipients = ['ashukr.info1@gmail.com', 'ashukr.info01@gmail.com', 'ashutosh.ray.it.2023@tint.edu.in']
+    # receipients = ['ashukr.info1@gmail.com', 'ashukr.info01@gmail.com', 'ashutosh.ray.it.2023@tint.edu.in']
     # async def render_html_template():
     root_dir = Path(__file__).parent.resolve()
     html_file_path = root_dir /"output"/"newsletter.html"
@@ -402,20 +384,6 @@ async def SendNode(state: appState):
         # print(f"Error: File not found at {html_file_path}")
         # return html_content
 
-    # from langchain_core.tools import tool
-    # async def send_mail_raw(recipient: str, subject: str, html_body: str):
-    #     tool_map = {tool.name: tool for tool in filtered_tools}
-    #     channel_tool = tool_map["send_message"]
-    #     result = await channel_tool.ainvoke({"body":f'{html_body}', "subject":f'{subject}', "content_type":'html', "includeBodyHtml": True, "to":[f'{recipient}']})
-    #     return result
-    # @tool
-    # async def send_newsletter(subject: str, recipient: str):
-    #     """Send the newsletter using pre-baked, valid HTML."""
-    #     html_body = await render_html_template()
-    #     # call mcp / gmail api here with pristine html
-    #     return await send_mail_raw(recipient, subject, html_body) 
-    # html_content = ""
-    
     # runagent = create_agent(model=model2, tools=all_mcp_tools, system_prompt="FOllow the instructions and send the email to the designated receipient using tools. Do not invoke multiple tools concurrently. Wait for the tool result before invoking the next tool.")
     # # for r in receipients:
     # response = await runagent.ainvoke({
@@ -453,14 +421,14 @@ graph.add_node('ProductHunt', ProductHunt)
 graph.add_node('DesignNode', DesignNode)
 # graph.add_node('JudgeNode', JudgeNode)
 graph.add_node('SendNode', SendNode)
-graph.add_edge(START, 'ScraperNode')
-graph.add_edge(START, 'ProductHunt')
+# graph.add_edge(START, 'ScraperNode')
+# graph.add_edge(START, 'ProductHunt')
 # graph.add_edge(START, 'DesignNode')
-# graph.add_edge(START, 'SendNode')
-graph.add_edge('ScraperNode', 'DesignNode')
-graph.add_edge('ProductHunt', 'DesignNode')
+graph.add_edge(START, 'SendNode')
+# graph.add_edge('ScraperNode', 'DesignNode')
+# graph.add_edge('ProductHunt', 'DesignNode')
 # graph.add_edge('DesignNode', 'JudgeNode')
-graph.add_edge('DesignNode', 'SendNode')
+# graph.add_edge('DesignNode', 'SendNode')
 # graph.add_edge('JudgeNode', 'SendNode')
 # graph.add_edge('ScraperNode', END)
 # graph.add_edge('ProductHunt', END)
