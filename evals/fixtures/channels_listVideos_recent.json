@@ -1,0 +1,41 @@
+{
+  "input": {
+    "channelId": "UCLKPca3kwwd-B59HNr-_lvA",
+    "maxResults": 10
+  },
+  "response": "[{\"id\": {\"videoId\": \"abc123\"}, \"snippet\": {\"title\": \"OpenAI's Jalape\\u00f1o chip brings the heat\", \"publishedAt\": \"2026-10-09T14:30:00Z\", \"thumbnails\": {\"high\": {\"url\": \"https://img.youtube.com/vi/abc123/hqdefault.jpg\"}}}}, {\"id\": {\"videoId\": \"def456\"}, \"snippet\": {\"title\": \"New startup takes AI from words to physics\", \"publishedAt\": \"2026-10-09T10:00:00Z\", \"thumbnails\": {\"high\": {\"url\": \"https://img.youtube.com/vi/def456/hqdefault.jpg\"}}}}, {\"id\": {\"videoId\": \"ghi789\"}, \"snippet\": {\"title\": \"Build a website hands-free with Claude Voice\", \"publishedAt\": \"2026-10-08T22:00:00Z\", \"thumbnails\": {\"high\": {\"url\": \"https://img.youtube.com/vi/ghi789/hqdefault.jpg\"}}}}, {\"id\": {\"videoId\": \"jkl012\"}, \"snippet\": {\"title\": \"Perplexity and Nvidia go portable with Computer\", \"publishedAt\": \"2026-10-08T18:30:00Z\", \"thumbnails\": {\"high\": {\"url\": \"https://img.youtube.com/vi/jkl012/hqdefault.jpg\"}}}}, {\"id\": {\"videoId\": \"mno345\"}, \"snippet\": {\"title\": \"Anthropic rolls out shared Claude memory\", \"publishedAt\": \"2026-10-07T15:00:00Z\", \"thumbnails\": {\"high\": {\"url\": \"https://img.youtube.com/vi/mno345/hqdefault.jpg\"}}}}, {\"id\": {\"videoId\": \"pqr678\"}, \"snippet\": {\"title\": \"Apple introduces new Mac Mini\", \"publishedAt\": \"2026-10-05T12:00:00Z\", \"thumbnails\": {\"high\": {\"url\": \"https://img.youtube.com/vi/pqr678/hqdefault.jpg\"}}}}]",
+  "expected": {
+    "video_ids": [
+      "abc123",
+      "def456",
+      "ghi789",
+      "jkl012",
+      "mno345",
+      "pqr678"
+    ],
+    "titles": [
+      "OpenAI's Jalapeño chip brings the heat",
+      "New startup takes AI from words to physics",
+      "Build a website hands-free with Claude Voice",
+      "Perplexity and Nvidia go portable with Computer",
+      "Anthropic rolls out shared Claude memory",
+      "Apple introduces new Mac Mini"
+    ],
+    "urls": [
+      "https://www.youtube.com/watch?v=abc123",
+      "https://www.youtube.com/watch?v=def456",
+      "https://www.youtube.com/watch?v=ghi789",
+      "https://www.youtube.com/watch?v=jkl012",
+      "https://www.youtube.com/watch?v=mno345",
+      "https://www.youtube.com/watch?v=pqr678"
+    ],
+    "thumbnails": [
+      "https://img.youtube.com/vi/abc123/hqdefault.jpg",
+      "https://img.youtube.com/vi/def456/hqdefault.jpg",
+      "https://img.youtube.com/vi/ghi789/hqdefault.jpg",
+      "https://img.youtube.com/vi/jkl012/hqdefault.jpg",
+      "https://img.youtube.com/vi/mno345/hqdefault.jpg",
+      "https://img.youtube.com/vi/pqr678/hqdefault.jpg"
+    ]
+  }
+}
