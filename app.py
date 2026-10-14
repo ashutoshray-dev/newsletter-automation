@@ -27,31 +27,7 @@ os.environ['LANGCHAIN_PROJECT'] = "newsletter-automation"
 
 
 # STATE & OUTPUT-FORMATTING ----------------------------------------------------------------------
-class appState(TypedDict):
-    messages: Annotated[list[BaseMessage], add_messages]
-    video_transcripts: Annotated[list[str], operator.add]
-    video_id: Annotated[list[str], operator.add]
-    video_url: list[str]
-    video_title: list[str]
-    video_thumbnail: list[str]
-    post_url: list[str]
-    fin_content: str
-    product_name: list[str]
-    product_tagline: list[str]
-    product_url: list[str]
-
-
-class transcript_url(BaseModel):
-    script: str = Field(description="The full description of the video.")
-class video_id(BaseModel):
-    video_id: list[str] = Field(description="The video id of the mentioned video.")
-    url: list[str] = Field(description="The direct url to the video.")
-    title: list[str] = Field(description="The title of the video.")
-    thumbnail: list[str] = Field(description="The url to the thumbnail of the video.")
-class product_info(BaseModel):
-    name: list[str] = Field(description="The name of the product.")
-    tagline: list[str] = Field(description="The tagline of the product.")
-    url: list[str] = Field(description="The url of the product.")
+from newsletter.state import appState, transcript_url, video_id, product_info  # noqa: E402
 
 
 # MCP SERVER ---------------------------------------------------------------------------------------
