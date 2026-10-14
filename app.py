@@ -91,8 +91,14 @@ client = MultiServerMCPClient(
 
 # Get current date and time
 current_time = datetime.datetime.now()
-formatted_time = current_time.strftime("%Y-%m-%d %H:%M:%S")
-print(formatted_time)
+curr_time = current_time.strftime("%Y-%m-%d %H:%M:%S")
+print(curr_time)
+
+# Pinned reference time for the 24h filter. The canned eval fixtures have
+# fixed publishedAt dates, so the live "now" would filter everything out.
+# Tests rely on this default so they don't have to pass reference_time on
+# every call.
+# DEFAULT_REFERENCE_TIME = "2026-10-09 21:00:00"
 
 
 #  MODELS---------------------------------------------------------------------------------------
@@ -128,9 +134,14 @@ model2 = ChatOpenAI(
 
 # NODE-1  --------------------------------------------------------------------------------------------
 
-async def ScraperNode(state: appState):
+async def ScraperNode(state: appState, mcp_client=None, extractor_model=None, reference_time=None):
     messages = state['messages']
-    all_mcp_tools = await client.get_tools()
+    client_to_use = mcp_client if mcp_client is not None else client
+    # The 24h filter compares publishedAt against this timestamp. It defaults
+    # to the module-level `DEFAULT_REFERENCE_TIME`, but tests pin it so
+    # the canned fixtures (which have fixed publishedAt dates) stay "recent".
+    ref_time = reference_time if reference_time is not None else curr_time
+    all_mcp_tools = await client_to_use.get_tools()
     # print("Loaded tools:", [tool.name for tool in tools])
     allowed_tool_names = {'videos_getVideo'}
     filtered_tools = [t for t in all_mcp_tools if t.name in allowed_tool_names]
@@ -173,9 +184,11 @@ async def ScraperNode(state: appState):
     # print(response["todos"])
 
     # extractor needed for smaller llms that can't give structured output with so much memory
-    extractor = model.with_structured_output(video_id)
+    # Tests can pass a faster/deterministic model via extractor_model.
+    extractor_model_to_use = extractor_model if extractor_model is not None else model
+    extractor = extractor_model_to_use.with_structured_output(video_id)
     structured_id = await extractor.ainvoke(
-        f"Provided here is a dictionary containing video_id as key and a dictionary as its value which in itself contains its url, title and its publish-time. For each video_id, first look at the published_at value and compare it with the current time. Pick and extract all video_ids, url, thumbnail and title from this dictionary whose difference between publish-time and current time is less than 24 hours. Pick at least 3 stories from the pool provided. No less than 3 stories will be acceptable.  \ncurrent time: {formatted_time}. \n\n\nvideos'_information: {extracted_videos_dict}"
+        f"Provided here is a dictionary containing video_id as key and a dictionary as its value which in itself contains its url, title and its publish-time. For each video_id, first look at the published_at value and compare it with the current time. Pick and extract all video_ids, url, thumbnail and title from this dictionary whose difference between publish-time and current time is less than 24 hours. Pick more than 3 stories from the pool provided. No less than 3 stories will be acceptable more than 3 stories is good.  \ncurrent time: {ref_time}. \n\n\nvideos'_information: {extracted_videos_dict}"
 )
     video_ids = structured_id.video_id
 #     # video_url = structured_id.url
@@ -206,7 +219,7 @@ async def ScraperNode(state: appState):
         cleaned_description = re.split(r"\n\s*(?:Speaker info:|Timestamps:)", full_description, flags=re.IGNORECASE)[0].strip()
         # print(cleaned_description)
 
-        extractor = model.with_structured_output(transcript_url)
+        extractor = extractor_model_to_use.with_structured_output(transcript_url)
         structured_result = await extractor.ainvoke(
                 f"Provided here is the description of a video. Summarise this description first into an easily understandable and short paragraph which can be used as the content in a newsletter. Then extract the description in the structured format schema provided. \n\n\ndescription: {cleaned_description}"
         )
@@ -216,7 +229,10 @@ async def ScraperNode(state: appState):
     print("description_responses:\n", all_transcripts)
     return {
         'video_transcripts': [t.script if hasattr(t, 'script') else t['script'] for t in all_transcripts],
-            'video_url': structured_id.url, 'video_title': structured_id.title, 'video_thumbnail': structured_id.thumbnail}
+        'video_id': video_ids,
+        'video_url': structured_id.url,
+        'video_title': structured_id.title,
+        'video_thumbnail': structured_id.thumbnail}
     # return
 
 
@@ -421,19 +437,19 @@ graph.add_node('ProductHunt', ProductHunt)
 graph.add_node('DesignNode', DesignNode)
 # graph.add_node('JudgeNode', JudgeNode)
 graph.add_node('SendNode', SendNode)
-# graph.add_edge(START, 'ScraperNode')
-# graph.add_edge(START, 'ProductHunt')
+graph.add_edge(START, 'ScraperNode')
+graph.add_edge(START, 'ProductHunt')
 # graph.add_edge(START, 'DesignNode')
-graph.add_edge(START, 'SendNode')
-# graph.add_edge('ScraperNode', 'DesignNode')
-# graph.add_edge('ProductHunt', 'DesignNode')
+# graph.add_edge(START, 'SendNode')
+graph.add_edge('ScraperNode', 'DesignNode')
+graph.add_edge('ProductHunt', 'DesignNode')
 # graph.add_edge('DesignNode', 'JudgeNode')
 # graph.add_edge('DesignNode', 'SendNode')
 # graph.add_edge('JudgeNode', 'SendNode')
 # graph.add_edge('ScraperNode', END)
 # graph.add_edge('ProductHunt', END)
-# graph.add_edge('DesignNode', END)
-graph.add_edge('SendNode', END)
+graph.add_edge('DesignNode', END)
+# graph.add_edge('SendNode', END)
 agent = graph.compile()
 
 
