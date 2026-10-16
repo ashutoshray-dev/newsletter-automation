@@ -22,6 +22,7 @@ from newsletter.config import (  # noqa: F401
     DEFAULT_REFERENCE_TIME,
 )
 from newsletter.models import model, model2, model3
+from newsletter.mcp import client
 
 __all__ = [
     "appState",
@@ -36,5 +37,6 @@ __all__ = [
     "DEFAULT_REFERENCE_TIME",
     "model",
     "model2",
-    "model3"
+    "model3",
+    "client",
 ]

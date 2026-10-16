@@ -32,39 +32,7 @@ from newsletter import config  # noqa: E402
 
 
 # MCP SERVER ---------------------------------------------------------------------------------------
-
-client = MultiServerMCPClient(
-    {
-        "youtube": {
-                    "command": "npx.cmd" if sys.platform == "win32" else "npx",
-                    "args": ["-y", "zubeid-youtube-mcp-server"],
-                    "transport": "stdio",
-                    "env": {
-                        **os.environ,
-                        "YOUTUBE_API_KEY": os.getenv("YOUTUBE_API_KEY", ""),
-                    },
-                },
-
-        "brevo": {
-                    "url": "https://mcp.brevo.com/v1/brevo_email_campaign_management/mcp",
-                    "transport": "http",
-                    "headers": {
-                            "Authorization": f"Bearer {os.getenv('BREVO_MCP', '')}"
-                                }
-                },
-
-        "product-hunt": {
-                          "command": "E:\\agentic_workflows\\.venv\\Scripts\\product-hunt-mcp.exe",
-                        #   "command": "python",
-                          "env": {
-                                **os.environ,
-                                "PRODUCT_HUNT_TOKEN": os.getenv("PRODUCT_HUNT_TOKEN", "")
-                              },
-                          "transport": "stdio",
-                          "args": []
-                    }
-    }
-)
+from newsletter.mcp import client  # noqa: E402
 
 # Get current date and time
 # Use the current time for live runs; tests can override via config.DEFAULT_REFERENCE_TIME
