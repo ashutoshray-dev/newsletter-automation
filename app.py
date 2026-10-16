@@ -28,6 +28,7 @@ os.environ['LANGCHAIN_PROJECT'] = "newsletter-automation"
 
 # STATE & OUTPUT-FORMATTING ----------------------------------------------------------------------
 from newsletter.state import appState, transcript_url, video_id, product_info  # noqa: E402
+from newsletter import config  # noqa: E402
 
 
 # MCP SERVER ---------------------------------------------------------------------------------------
@@ -66,6 +67,7 @@ client = MultiServerMCPClient(
 )
 
 # Get current date and time
+# Use the current time for live runs; tests can override via config.DEFAULT_REFERENCE_TIME
 current_time = datetime.datetime.now()
 curr_time = current_time.strftime("%Y-%m-%d %H:%M:%S")
 print(curr_time)
@@ -78,30 +80,7 @@ print(curr_time)
 
 
 #  MODELS---------------------------------------------------------------------------------------
-
-model = ChatOllama(model="qwen2.5:3b", temperature=0)
-model3 = ChatOllama(model="deepseek-r1:1.5b", temperature=0)
-# model = ChatOllama(model="phi3.5:latest", temperature=0)
-# model = ChatOllama(model="gemma3:1b", temperature=0)
-# model = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=os.getenv("GOOGLE_API_KEY"))
-model2 = ChatOpenAI(
-    model="openrouter/free",
-    # model="poolside/laguna-s-2.1:free",
-    # model="nvidia/nemotron-3.5-lightning:free",
-    openai_api_key=os.environ.get("OPENROUTER_API_KEY"),
-    openai_api_base="https://openrouter.ai/api/v1",
-    temperature=0,
-    verbose=True,
-    model_kwargs={
-        'parallel_tool_calls': False,
-    },
-    extra_body={
-    "models": [
-        "openai/gpt-oss-20b:free",
-        # "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-    ]
-}
-)
+from newsletter.models import model, model2, model3  # noqa: E402
 
 
 
@@ -125,7 +104,7 @@ async def ScraperNode(state: appState, mcp_client=None, extractor_model=None, re
     tool_map = {tool.name: tool for tool in all_mcp_tools}
     channel_tool = tool_map["channels_listVideos"]
     # print("result: ", result)
-    result = await channel_tool.ainvoke({"channelId":'UCLKPca3kwwd-B59HNr-_lvA', "maxResults":10})
+    result = await channel_tool.ainvoke({"channelId": config.YOUTUBE_CHANNEL_ID, "maxResults":10})
 
 
     # Your raw tool response
@@ -161,7 +140,7 @@ async def ScraperNode(state: appState, mcp_client=None, extractor_model=None, re
 
     # extractor needed for smaller llms that can't give structured output with so much memory
     # Tests can pass a faster/deterministic model via extractor_model.
-    extractor_model_to_use = extractor_model if extractor_model is not None else model
+    extractor_model_to_use = extractor_model if extractor_model is not None else model2
     extractor = extractor_model_to_use.with_structured_output(video_id)
     structured_id = await extractor.ainvoke(
         f"Provided here is a dictionary containing video_id as key and a dictionary as its value which in itself contains its url, title and its publish-time. For each video_id, first look at the published_at value and compare it with the current time. Pick and extract all video_ids, url, thumbnail and title from this dictionary whose difference between publish-time and current time is less than 24 hours. Pick more than 3 stories from the pool provided. No less than 3 stories will be acceptable more than 3 stories is good.  \ncurrent time: {ref_time}. \n\n\nvideos'_information: {extracted_videos_dict}"
@@ -230,7 +209,7 @@ async def ProductHunt(state: appState):
         for post in posts
     }
     # print(extracted_posts_dict)
-    extractor = model3.with_structured_output(product_info)
+    extractor = model2.with_structured_output(product_info)
     products_id = await extractor.ainvoke(
             f"Provided here is a dictionary containing product_id as key and a dictionary as its value which in itself contains its url, name and tagline. Pick and extract all url, tagline and name from this dictionary. \n\n\nProducts'_information: {extracted_posts_dict}"
     )
@@ -330,7 +309,7 @@ async def DesignNode(state: appState):
     #                         system_prompt= "Using the video ids fetch the transcript of the video. Also fetch the direct link to the video.")
     root_dir = "./"
     backend = FilesystemBackend(root_dir=root_dir)
-    runagent = create_deep_agent(model=model2,
+    runagent = create_deep_agent(model=model3,
                                  backend=backend,
                                  skills=[str(Path(root_dir)/"skills")],
                                  system_prompt="Use the newsletter-design skill from the skills directory to format this content. The newsletter-design skill's markdown file is available at `skills/newsletter-design`. Keep the top 3 stories out of the mix as the main content part and the rest under `Quick Hits` header. Also list 3 top products in the trending tools section. After building the newsletter, you MUST write the finished HTML to `output/newsletter.html` (relative to the working root) using the filesystem backend — overwrite any existing file there. Do not return the newsletter as text without saving it to disk."
@@ -386,13 +365,13 @@ async def SendNode(state: appState):
     tool_result = await create_campaign_tool.ainvoke({
         "name": "Today's AI insights --- AI NEwsletter",
         "sender": {
-            "name": "PersonalLabs",
-            "email": "krupque@gmail.com"
+            "name": config.SENDER_NAME,
+            "email": config.SENDER_EMAIL
         },
-        "subject": "Today's AI Insights",
+        "subject": config.CAMPAIGN_SUBJECT,
         "htmlContent": final_content,
         "recipients": {
-            "listIds": [2]
+            "listIds": config.MAIL_LIST_IDS
         }
     })
     # print(tool_result)
@@ -436,7 +415,7 @@ agent = graph.compile()
 # if __name__ == "__main__":
 async def main():
     # user_input = input("Enter ur question: ").strip()
-    # user_input = "find all the videos published on 20th august 2026 from the channel having channel id: UCLKPca3kwwd-B59HNr-_lvA"
+    # user_input = f"find all the videos published on 20th august 2026 from the channel having channel id: {config.YOUTUBE_CHANNEL_ID}"
     user_input = "find all the videos published on 20th august 2026."
     if user_input:
         await agent.ainvoke({'messages': [HumanMessage(content=user_input)]})
