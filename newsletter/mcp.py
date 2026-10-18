@@ -24,8 +24,12 @@ client = MultiServerMCPClient(
             "command": "npx.cmd" if sys.platform == "win32" else "npx",
             "args": ["-y", "zubeid-youtube-mcp-server"],
             "transport": "stdio",
+            # Only pass the key the YouTube server actually needs. Spreading
+            # **os.environ here leaks every other credential (BREVO_MCP,
+            # PRODUCT_HUNT_TOKEN, ...) into the subprocess, and the YouTube
+            # server scans the environment for an API key — so it happily picks
+            # up the Brevo token as a YouTube key and refuses to start.
             "env": {
-                **os.environ,
                 "YOUTUBE_API_KEY": os.getenv("YOUTUBE_API_KEY", ""),
             },
         },
@@ -39,7 +43,7 @@ client = MultiServerMCPClient(
         "product-hunt": {
             "command": "E:\\agentic_workflows\\.venv\\Scripts\\product-hunt-mcp.exe",
             "env": {
-                **os.environ,
+                # **os.environ,
                 "PRODUCT_HUNT_TOKEN": os.getenv("PRODUCT_HUNT_TOKEN", ""),
             },
             "transport": "stdio",

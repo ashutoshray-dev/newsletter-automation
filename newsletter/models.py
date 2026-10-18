@@ -29,6 +29,8 @@ model2 = ChatOpenAI(
     openai_api_key=os.environ.get("FREE_LLM_API_KEY"),
     openai_api_base="http://127.0.0.1:31415/v1",
     temperature=0,
+    max_retries=5,
+    request_timeout=90,
     model_kwargs={
         "parallel_tool_calls": False,
     },
@@ -40,6 +42,8 @@ model3 = ChatOpenAI(
     openai_api_key=os.environ.get("OPENROUTER_API_KEY"),
     openai_api_base="https://openrouter.ai/api/v1",
     temperature=0,
+    max_retries=5,
+    request_timeout=30,
     model_kwargs={
         "parallel_tool_calls": False,
     },
