@@ -61,12 +61,12 @@ def build_graph():
     graph.add_edge("ScraperNode", "DesignNode")
     graph.add_edge("ProductHunt", "DesignNode")
     # graph.add_edge("DesignNode", "JudgeNode")
-    # graph.add_edge("DesignNode", "SendNode")
+    graph.add_edge("DesignNode", "SendNode")
     # graph.add_edge("JudgeNode", "SendNode")
     # graph.add_edge("ScraperNode", END)
     # graph.add_edge("ProductHunt", END)
-    graph.add_edge("DesignNode", END)
-    # graph.add_edge("SendNode", END)
+    # graph.add_edge("DesignNode", END)
+    graph.add_edge("SendNode", END)
     return graph.compile()
 
 
@@ -79,7 +79,7 @@ async def main():
     # user_input = f"find all the videos published on 20th august 2026 from the channel having channel id: {config.YOUTUBE_CHANNEL_ID}"
     user_input = "find all the videos published on 20th august 2026."
     if user_input:
-        await agent.ainvoke({"messages": [HumanMessage(content=user_input)]})
+        await agent.ainvoke({})
 
 
 if __name__ == "__main__":
