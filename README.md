@@ -8,9 +8,9 @@ A LangGraph multi-agent pipeline that scrapes YouTube and Product Hunt, summariz
 
 ```mermaid
 graph LR
-    A[ScraperNode<br/>(YouTube)] --> D[DesignNode<br/>(Deep Agent)]
+    A[ScraperNode\n(YouTube)] --> D[DesignNode\n(Deep Agent)]
     B[ProductHunt] --> D
-    D --> C[SendNode<br/>(Email)]
+    D --> C[SendNode\n(Email)]
     A -.->|appState| D
     B -.->|appState| D
     D -.->|newsletter.html| C
