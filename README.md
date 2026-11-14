@@ -1,6 +1,6 @@
 # newsletter-automation
 
-A LangGraph multi-agent pipeline that scrapes YouTube and Product Hunt, summarizes the latest AI content, formats it into a "Rundown AI"-style HTML newsletter, and emails it out via Brevo.
+An automated LangGraph pipeline that runs on a schedule (GitHub Actions / cron) to scrape YouTube and Product Hunt, summarize the latest AI content, format it into a "Rundown AI"-style HTML newsletter, and email it out via Brevo.
 
 ---
 
@@ -16,7 +16,7 @@ graph LR
     D -.->|newsletter.html| E
 ```
 
-**Purpose**: Automate the hustle of keeping up-to-date with the AI world by turning YouTube videos and Product Hunt launches into a polished daily newsletter.
+**Purpose**: Automate the hustle of keeping up-to-date with the AI world by turning YouTube videos and Product Hunt launches into a polished daily newsletter — runs automatically on a schedule, no manual trigger needed.
 
 ---
 
@@ -34,13 +34,15 @@ pip install -r requirements.txt
 cp .env.examples .env
 # Edit .env with your API keys (see Configuration below)
 
-# 4. Run the pipeline
+# 4. Run locally (for testing)
 python app.py
 # or
 python -m newsletter
 ```
 
 > **Windows**: The code uses `npx.cmd` on Windows automatically. Run from PowerShell or CMD for best results.
+
+> **Production**: This pipeline is designed to run automatically via GitHub Actions (or any cron service). The `main()` entry point takes an empty state and executes the full pipeline end-to-end. See [Automation / Deployment](#automation--deployment) for details.
 
 ---
 
@@ -243,6 +245,16 @@ Test markers (from `pytest.ini`):
 | `python app.py` | Run full pipeline (current wiring) |
 | `python -m newsletter` | Same as above via package entry |
 | `pytest -m "not llm"` | Fast offline test suite |
+
+---
+
+## Automation / Deployment
+
+This pipeline is designed to run automatically on a schedule (e.g., GitHub Actions cron, cron job, or any scheduler). The `main()` entry point accepts an empty state and executes the full pipeline end-to-end.
+
+**GitHub Actions**: Add a workflow (e.g., `.github/workflows/newsletter.yml`) with a `schedule` trigger and the required secrets. See the [GitHub Actions documentation](https://docs.github.com/en/actions) for details.
+
+**Other schedulers**: Any service that can run `python -m newsletter` with the environment variables set will work (cron, systemd timers, AWS EventBridge, etc.).
 
 ---
 
