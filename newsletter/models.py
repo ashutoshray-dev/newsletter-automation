@@ -25,7 +25,8 @@ model = ChatOllama(model="qwen2.5:3b", temperature=0)
 
 # Free OpenAI-compatible endpoint (nemotron slug). The scraper's extractor.
 model2 = ChatOpenAI(
-    model="nvidia/nemotron-3-super-120b-a12b:free",
+    # model="nvidia/nemotron-3-super-120b-a12b:free",
+    model="auto",
     openai_api_key=os.environ.get("FREE_LLM_API_KEY"),
     openai_api_base="http://127.0.0.1:31415/v1",
     temperature=0,

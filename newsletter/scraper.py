@@ -16,10 +16,6 @@ from newsletter.mcp import client
 from newsletter.models import model2
 from newsletter.state import appState, product_info, transcript_url, video_id
 
-# Pinned reference time for the 24h filter. The canned eval fixtures have
-# fixed publishedAt dates, so the live "now" would filter everything out.
-# Tests rely on this default so they don't have to pass reference_time on
-# every call.
 curr_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 print(curr_time)
 
@@ -39,9 +35,6 @@ async def ScraperNode(
     thumbnails into ``appState``.
     """
     client_to_use = mcp_client if mcp_client is not None else client
-    # The 24h filter compares publishedAt against this timestamp. It defaults
-    # to the module-level `DEFAULT_REFERENCE_TIME`, but tests pin it so
-    # the canned fixtures (which have fixed publishedAt dates) stay "recent".
     ref_time = reference_time if reference_time is not None else curr_time
     all_mcp_tools = await client_to_use.get_tools()
     tool_map = {tool.name: tool for tool in all_mcp_tools}

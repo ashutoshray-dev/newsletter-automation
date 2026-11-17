@@ -34,9 +34,6 @@ async def SendNode(state: appState):
     # print(create_campaign_tool.name)
     # receipients = ['ashukr.info1@gmail.com', 'ashukr.info01@gmail.com', 'ashutosh.ray.it.2023@tint.edu.in']
     # async def render_html_template():
-    # NOTE: this module lives in newsletter/, so __file__'s parent is the
-    # package dir; the repo root is the parent of that. Keep the two-level
-    # resolution so output/ still resolves to <repo>/output/.
     root_dir = Path(__file__).parent.parent.resolve()
     html_file_path = root_dir / "output" / "newsletter.html"
     try:
